@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17151C">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="발표 리모컨">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>발표 리모컨</title>
+<style>
+:root{--bg:#17151C;--box:#24212B;--line:#45414F;--y:#FFC93C;--y2:#FFE291;--t:#fff;--m:#CFCCD8;--ok:#7FD6B0;--no:#FF7A6B}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--t);font:500 17px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overscroll-behavior:none}
+button{font:inherit;font-weight:800;color:var(--t);background:var(--box);border:2px solid var(--line);border-radius:16px;min-height:52px;padding:0 14px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:active{transform:scale(.97);background:#35313F}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#app{height:100dvh;display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto auto;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 12px);max-width:640px;margin:0 auto}
+.bar{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--m)}.bar b{color:var(--t)}
+#dot{width:12px;height:12px;border-radius:50%;background:var(--no);flex:none}#dot.ok{background:var(--ok)}#dot.mid{background:var(--y)}
+#st{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#clock{font-size:27px;font-weight:800;color:var(--t);font-variant-numeric:tabular-nums;border:0;background:none;padding:0 4px;min-height:44px}#clock.off{color:var(--m)}
+#menu{min-width:48px;min-height:44px;font-size:22px;padding:0}
+.pics{display:grid;grid-template-columns:1.75fr 1fr;gap:10px}.pics figure{margin:0;min-width:0}.pics img,.pics .ph{width:100%;aspect-ratio:16/9;display:block;border-radius:10px;background:#000;border:2px solid var(--line);object-fit:cover}.pics figure:first-child img,.pics figure:first-child .ph{border-color:var(--y)}
+figcaption{font-size:14px;line-height:1.4;color:var(--m);margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#ttl{font-size:20px;line-height:1.35;font-weight:800;margin:0}#ttl small{display:block;font-size:15px;font-weight:600;color:var(--y2)}
+#note{overflow:auto;background:var(--box);border-radius:14px;padding:12px 15px;white-space:pre-wrap;font-size:var(--z,18px);line-height:1.6;min-height:0;-webkit-overflow-scrolling:touch}
+.quiz{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.quiz button{min-height:62px;font-size:18px}.quiz .o{background:var(--ok);border-color:var(--ok);color:#17151C}.quiz .x{background:var(--no);border-color:var(--no);color:#17151C}#wrong{grid-template-columns:1fr 1fr}
+.go{display:grid;grid-template-columns:1fr 2.1fr;gap:10px}.go button{min-height:92px;font-size:24px;border-radius:22px}.go .n{background:var(--y);border-color:var(--y);color:#17151C;font-size:30px}.go .n:active{background:#E5AF22}
+.dim .go,.dim .quiz{opacity:.45}
+.sheet{position:fixed;inset:0;background:rgba(8,7,10,.7);display:flex;align-items:flex-end;z-index:3}.sheet>div{width:100%;max-width:640px;margin:0 auto;max-height:86dvh;overflow:auto;background:var(--bg);border-radius:22px 22px 0 0;border-top:2px solid var(--line);padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);display:grid;grid-template-columns:1fr 1fr;gap:10px}.sheet h2,.sheet .w,.sheet p{grid-column:1/-1;margin:0}.sheet h2{font-size:19px}
+#list button{grid-column:1/-1;text-align:left;font-weight:600;min-height:50px;line-height:1.35;padding:10px 14px}#list .on{background:var(--y);border-color:var(--y);color:#17151C}
+#pair{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:24px;max-width:480px;margin:0 auto}#pair h1{font-size:34px;line-height:1.25;margin:0;font-weight:900}#pair p{margin:0;color:var(--m)}#pair input{font:800 26px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;width:100%;min-height:66px;border-radius:16px;border:2px solid var(--line);background:var(--box);color:var(--t);text-align:center}#pair input:focus{outline:3px solid var(--y);outline-offset:1px}#pair .p{background:var(--y);border-color:var(--y);color:#17151C;min-height:62px;font-size:20px}#msg{min-height:26px;color:var(--y2)!important;font-weight:700}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 130px);transform:translate(-50%,10px);opacity:0;background:#fff;color:#17151C;font-weight:800;padding:10px 18px;border-radius:999px;transition:.2s;pointer-events:none;z-index:5;white-space:nowrap}#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (orientation:landscape) and (max-height:560px){#app{max-width:none;grid-template:auto auto minmax(0,1fr) auto auto/minmax(0,.9fr) minmax(0,1fr);gap:8px 14px;padding-left:calc(env(safe-area-inset-left) + 14px);padding-right:calc(env(safe-area-inset-right) + 14px)}.bar{grid-column:1/3}.pics{grid-row:2/4;align-self:start}#ttl{grid-column:2;font-size:17px}#note{grid-column:2;grid-row:3}.quizbox{grid-column:1/3}.go{grid-column:1/3}.go button{min-height:58px}.quiz button{min-height:46px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="pair" hidden>
+  <h1>발표 리모컨</h1>
+  <p>노트북에서 '휴대폰 리모컨 연결'을 누르면 나오는 QR 코드를 찍거나, 코드를 입력해 주세요.</p>
+  <label for="code">연결 코드</label>
+  <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="ABCDE-FGHJK">
+  <button class="p" id="join">연결하기</button>
+  <p id="msg" role="status"></p>
+</main>
+<main id="app" class="dim" hidden>
+  <div class="bar"><span id="dot"></span><span id="st" role="status">연결하고 있어요</span><button id="clock" class="off" aria-label="발표 시간 멈추기와 시작하기">0:00</button><button id="menu" aria-label="메뉴 열기">⋯</button></div>
+  <div class="pics"><figure><div class="ph" id="p1"></div><img id="i1" alt="지금 화면" hidden></figure><figure><div class="ph" id="p2"></div><img id="i2" alt="다음 화면" hidden><figcaption id="nx"></figcaption></figure></div>
+  <h1 id="ttl"></h1>
+  <div id="note" tabindex="0"></div>
+  <div class="quizbox"><div class="quiz" id="quiz" hidden><button class="o" data-c="o">맞혔어요</button><button class="x" data-c="x">틀렸어요</button><button data-c="h">힌트</button></div><div class="quiz" id="wrong" hidden><button data-c="retry">다시 도전하기</button><button data-c="why">풀이 보기</button></div></div>
+  <div class="go"><button data-c="prev">이전</button><button class="n" data-c="next" id="next">다음</button></div>
+</main>
+<div class="sheet" id="more" hidden><div><h2>더 보기</h2><button data-c="black" id="bk">화면 가리기</button><button id="tolist">목록에서 고르기</button><button data-c="voldown" data-k="1">소리 작게</button><button data-c="volup" data-k="1">소리 크게</button><button data-c="mute" data-k="1" id="mt">소리 끄기</button><button data-c="clock0">시간 0으로</button><button id="zm">메모 글씨 작게</button><button id="zp">메모 글씨 크게</button><button id="bye">연결 끊기</button><button class="cl">닫기</button></div></div>
+<div class="sheet" id="lists" hidden><div id="list"></div></div>
+<div id="toast" aria-hidden="true"></div>
+<script src="mqtt.min.js"></script>
+<script src="relay.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}};
+const clean=s=>{const c=(s||'').toUpperCase().replace(/[^A-Z2-9]/g,'');return c.length==10?c.slice(0,5)+'-'+c.slice(5):''};
+const brokers=new URLSearchParams(location.search).getAll('broker');
+let relay=null,n=0,S=null,at=-1e9,wait=0,wl=null,off=0,tt;
+const now=()=>performance.now(),toast=s=>{$('toast').textContent=s;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),1700)};
+const send=(c,v,q)=>relay?.send({c,v,q});
+async function join(code){$('pair').hidden=true;$('app').hidden=false;store('mt-code',code);relay?.close();S=null;at=-1e9;paint();
+  try{relay=await MentoringRelay.connect({password:code,role:'remote',brokers,onStatus:k=>{n=k;if(k)send('hello');paint()},onMessage:got})}catch(e){leave(String(e.message||e))}}
+function leave(m){relay?.close();relay=null;store('mt-code',null);$('app').hidden=true;$('more').hidden=true;$('pair').hidden=false;$('msg').textContent=m||''}
+function got(m){if(m.k=='s'){const first=!S;S=m;at=now();off=m.ms-now();if(wait){clearTimeout(wait);wait=0}if(first)toast('연결됐어요');paint()}
+  else if(m.k=='p'){for(const[i,p,d]of[['i1','p1',m.a],['i2','p2',m.b]]){$(i).hidden=!d;$(p).hidden=!!d;if(d)$(i).src=d}}
+  else if(m.k=='list'){$('list').innerHTML='';const h=document.createElement('h2');h.textContent='어디로 갈까요?';$('list').append(h);m.a.forEach((t,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+t;if(i==S?.i)b.className='on';b.onclick=()=>{$('lists').hidden=true;press('go',i)};$('list').append(b)});const c=document.createElement('button');c.textContent='닫기';c.onclick=()=>{$('lists').hidden=true};$('list').append(c);$('list').querySelector('.on')?.scrollIntoView({block:'center'})}}
+function paint(){const live=S&&now()-at<11000;$('dot').className=live?'ok':n?'mid':'';$('st').textContent=live?(S.on?`${S.i+1} / ${S.n}`:'노트북과 연결됐어요'):n?'노트북을 기다리고 있어요':'인터넷에 연결하고 있어요';$('app').classList.toggle('dim',!live);
+  if(!S)return;const t=$('ttl');t.textContent=S.title;if(S.steps){const s=document.createElement('small');s.textContent=`이 화면에서 누르기 ${S.step} / ${S.steps}`;t.append(s)}$('nx').textContent=S.next?'다음: '+S.next:'';if($('note').textContent!=S.note){$('note').textContent=S.note;$('note').scrollTop=0}
+  $('quiz').hidden=!S.puzzle;$('wrong').hidden=!S.wrong;$('next').textContent=!S.on?'발표 시작':S.black?'화면 켜기':'다음';$('next').dataset.c=S.on?'next':'start';$('bk').textContent=S.black?'화면 다시 켜기':'화면 가리기';$('mt').textContent=S.mute?'소리 켜기':'소리 끄기';$('clock').classList.toggle('off',!S.run)}
+function press(c,v){navigator.vibrate?.(12);if(!relay||!n)return toast('인터넷 연결을 확인해 주세요');send(c,v);clearTimeout(wait);wait=setTimeout(()=>{wait=0;toast('노트북에서 답이 없어요')},3500);if(!wl&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{wl=w;w.addEventListener('release',()=>wl=null)}).catch(()=>{})}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.c){press(b.dataset.c);if(b.closest('.sheet')&&!b.dataset.k)$('more').hidden=true;if(/^vol/.test(b.dataset.c)&&S)setTimeout(()=>S&&toast('소리 '+S.vol+'%'),650)}else if(b?.classList.contains('cl')||e.target.classList.contains('sheet')){$('more').hidden=true;$('lists').hidden=true}});
+$('menu').onclick=()=>{$('more').hidden=false};$('clock').onclick=()=>press('clock');$('tolist').onclick=()=>{$('more').hidden=true;$('list').textContent='불러오고 있어요';$('lists').hidden=false;send('list')};$('bye').onclick=()=>leave('연결을 끊었어요');
+let z=+(store('mt-z')||18);const Z=d=>{z=Math.max(14,Math.min(30,z+d));document.body.style.setProperty('--z',z+'px');store('mt-z',z)};Z(0);$('zm').onclick=()=>Z(-2);$('zp').onclick=()=>Z(2);
+$('join').onclick=()=>{const c=clean($('code').value);c?join(c):$('msg').textContent='코드는 글자 열 개예요. 다시 확인해 주세요.'};$('code').onkeydown=e=>{if(e.key=='Enter')$('join').click()};
+addEventListener('keydown',e=>{if(e.target.tagName=='INPUT'||$('app').hidden)return;if(e.key=='ArrowRight'||e.key=='PageDown')press('next');else if(e.key=='ArrowLeft'||e.key=='PageUp')press('prev')});
+setInterval(()=>{if(relay&&n&&!document.hidden)send('hello',0,1);paint()},4000);setInterval(()=>{if(!S)return;const s=Math.max(0,Math.floor((S.run?now()+off:S.ms)/1000));$('clock').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},250);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&relay)send('hello')});
+const h=clean(decodeURIComponent(location.hash.slice(1)));if(h)history.replaceState(null,'',location.pathname+location.search);const c=h||clean(store('mt-code'));c?join(c):($('pair').hidden=false);
+addEventListener('hashchange',()=>{const k=clean(decodeURIComponent(location.hash.slice(1)));if(k){history.replaceState(null,'',location.pathname+location.search);join(k)}});
+}
+</script>
+</body>
+</html>

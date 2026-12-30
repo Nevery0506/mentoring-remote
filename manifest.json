@@ -1,0 +1,9 @@
+{
+  "name": "발표 리모컨",
+  "short_name": "발표 리모컨",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#17151C",
+  "theme_color": "#17151C",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
